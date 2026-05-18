@@ -1,0 +1,11 @@
+# Chovy 潮喂 - 爬虫规则
+User-agent: *
+Allow: /
+Allow: /studio.html
+Allow: /login.html
+Allow: /library.html
+
+# 禁止爬取 API
+Disallow: /api/
+
+Sitemap: https://chovy.abencat.bond/sitemap.xml

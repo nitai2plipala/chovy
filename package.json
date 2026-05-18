@@ -1,0 +1,22 @@
+{
+  "name": "chovy",
+  "version": "0.1.0",
+  "private": true,
+  "description": "潮喂 - AI 多模态创作平台",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:init": "wrangler d1 execute chovy-db --file=src/db/schema.sql",
+    "db:migrate": "wrangler d1 migrations apply chovy-db",
+    "deploy:full": "wrangler deploy && wrangler d1 execute chovy-db --file=src/db/schema.sql --remote",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "hono": "^4.7.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250508.0",
+    "typescript": "^5.8.0",
+    "wrangler": "^4.14.0"
+  }
+}

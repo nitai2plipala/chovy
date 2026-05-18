@@ -1,0 +1,30 @@
+name = "chovy"
+main = "src/index.ts"
+compatibility_date = "2026-05-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# APP_NAME = "chovy 潮喂"
+
+# 静态资源配置 (Cloudflare 自动处理，未匹配的请求转发给 Worker)
+[assets]
+directory = "./public"
+
+# D1 数据库
+[[d1_databases]]
+binding = "DB"
+database_name = "chovy-db"
+database_id = "ec124c72-4f9d-43ce-9c07-12a83021e750"
+
+# R2 存储
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "chovy-assets"
+
+# Workers AI
+[ai]
+binding = "AI"
+
+# 本地开发配置
+[dev]
+port = 8787

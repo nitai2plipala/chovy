@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- SEO 基础标签 -->
+  <title>登录 / 注册 - Chovy 潮喂 | AI 多模态创作平台</title>
+  <meta name="description" content="注册 Chovy 潮喂账号，免费开始 AI 创作之旅。每日赠送充足额度，完整体验图像生成、语音合成、语音转写功能。">
+  <meta name="keywords" content="Chovy注册, 潮喂登录, AI创作平台, 免费注册, AI账号">
+  <meta name="author" content="Chovy 潮喂">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="canonical" href="https://chovy.abencat.bond/login.html">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Chovy 潮喂">
+  <meta property="og:title" content="登录 / 注册 - Chovy 潮喂">
+  <meta property="og:description" content="注册 Chovy 账号，免费体验 AI 图像生成、语音合成、语音转写。">
+  <meta property="og:url" content="https://chovy.abencat.bond/login.html">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:image" content="https://chovy.abencat.bond/og-image.png">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="登录 / 注册 - Chovy 潮喂">
+  <meta name="twitter:description" content="免费注册 Chovy 潮喂账号，开启 AI 创作之旅。">
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Archivo', 'sans-serif'],
+            body: ['Space Grotesk', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#EEF2FF',
+              100: '#E0E7FF',
+              200: '#C7D2FE',
+              300: '#A5B4FC',
+              400: '#818CF8',
+              500: '#6366F1',
+              600: '#4F46E5',
+              700: '#4338CA',
+              800: '#3730A3',
+              900: '#312E81',
+            },
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Space Grotesk', sans-serif; background: #F5F3FF; color: #312E81; }
+
+    .glass {
+      background: rgba(255,255,255,0.7);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.3);
+    }
+
+    .glass-card {
+      background: rgba(255,255,255,0.6);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255,255,255,0.4);
+      box-shadow: 0 8px 32px rgba(99,102,241,0.06);
+      transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    .gradient-bg {
+      background: linear-gradient(135deg, #EEF2FF 0%, #F5F3FF 30%, #EDE9FE 70%, #E0E7FF 100%);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #6366F1, #818CF8);
+      color: white;
+      padding: 14px 32px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 1rem;
+      border: none;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+      box-shadow: 0 4px 16px rgba(99,102,241,0.25);
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px) scale(1.02);
+      box-shadow: 0 8px 24px rgba(99,102,241,0.35);
+    }
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .input-field {
+      width: 100%;
+      background: rgba(255,255,255,0.6);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(99,102,241,0.15);
+      border-radius: 16px;
+      padding: 14px 18px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.875rem;
+      color: #312E81;
+      outline: none;
+      transition: all 0.2s;
+    }
+    .input-field:focus {
+      border-color: rgba(99,102,241,0.4);
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+    }
+    .input-field::placeholder {
+      color: #A5B4FC;
+    }
+
+    .form-tab {
+      padding: 10px 24px;
+      border-radius: 999px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+      background: transparent;
+      color: #4338CA;
+    }
+    .form-tab:hover {
+      background: rgba(99,102,241,0.08);
+    }
+    .form-tab.active {
+      background: linear-gradient(135deg, #6366F1, #818CF8);
+      color: white;
+      box-shadow: 0 2px 8px rgba(99,102,241,0.3);
+    }
+
+    @keyframes fade-up {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fade-up 0.7s cubic-bezier(0.4,0,0.2,1) forwards;
+      opacity: 0;
+    }
+    .delay-100 { animation-delay: 0.1s; }
+    .delay-200 { animation-delay: 0.2s; }
+    .delay-300 { animation-delay: 0.3s; }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      25% { transform: translateY(-15px) rotate(1deg); }
+      50% { transform: translateY(-25px) rotate(0deg); }
+      75% { transform: translateY(-15px) rotate(-1deg); }
+    }
+    .float-animation {
+      animation: float 8s ease-in-out infinite;
+    }
+    .float-animation-delay {
+      animation: float 8s ease-in-out infinite;
+      animation-delay: -4s;
+    }
+
+    @keyframes pulse-glow {
+      0%, 100% { opacity: 0.15; }
+      50% { opacity: 0.25; }
+    }
+    .pulse-glow {
+      animation: pulse-glow 4s ease-in-out infinite;
+    }
+
+    @keyframes slide-in-left {
+      from { opacity: 0; transform: translateX(-30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .animate-slide-left {
+      animation: slide-in-left 0.8s cubic-bezier(0.4,0,0.2,1) forwards;
+      opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .animate-fade-up { animation: none; opacity: 1; }
+      .animate-slide-left { animation: none; opacity: 1; }
+      .float-animation, .float-animation-delay { animation: none; }
+      .pulse-glow { animation: none; }
+      .btn-primary:hover { transform: none; }
+    }
+
+    /* 滚动条美化 */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(99,102,241,0.2); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(99,102,241,0.35); }
+  </style>
+</head>
+<body class="gradient-bg min-h-screen">
+
+  <!-- 背景光晕 -->
+  <div class="fixed w-[500px] h-[500px] rounded-full blur-[100px] opacity-15 pointer-events-none pulse-glow"
+       style="top:-150px;left:-100px;background:#818CF8;"></div>
+  <div class="fixed w-[600px] h-[600px] rounded-full blur-[120px] opacity-15 pointer-events-none float-animation"
+       style="top:20%;right:-200px;background:#C4B5FD;"></div>
+  <div class="fixed w-[400px] h-[400px] rounded-full blur-[80px] opacity-10 pointer-events-none float-animation-delay"
+       style="bottom:-100px;left:20%;background:#A5B4FC;"></div>
+
+  <!-- 导航栏 -->
+  <nav class="fixed top-4 left-4 right-4 z-50 glass rounded-2xl px-6 py-3 flex items-center justify-between max-w-7xl mx-auto" style="box-shadow:0 8px 32px rgba(0,0,0,0.06);">
+    <a href="/" class="flex items-center gap-2 cursor-pointer">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <rect width="28" height="28" rx="8" fill="url(#logo-grad)"/>
+        <path d="M8 14L12 10L16 14L20 10" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M8 18L12 14L16 18L20 14" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+        <defs><linearGradient id="logo-grad" x1="0" y1="0" x2="28" y2="28"><stop stop-color="#6366F1"/><stop offset="1" stop-color="#818CF8"/></linearGradient></defs>
+      </svg>
+      <span class="font-display font-bold text-xl text-brand-800">Chovy <span class="text-brand-500">潮喂</span></span>
+    </a>
+    <div class="hidden md:flex items-center gap-6">
+      <a href="/studio.html" class="text-sm text-brand-700 hover:text-brand-500 transition-colors duration-200 cursor-pointer">工作台</a>
+      <a href="/studio.html?mode=agent" class="text-sm text-brand-700 hover:text-brand-500 transition-colors duration-200 cursor-pointer">创意体</a>
+      <a href="/studio.html?mode=image" class="text-sm text-brand-700 hover:text-brand-500 transition-colors duration-200 cursor-pointer">图像创作</a>
+      <a href="/studio.html?mode=tts" class="text-sm text-brand-700 hover:text-brand-500 transition-colors duration-200 cursor-pointer">音频工坊</a>
+    </div>
+    <div class="flex items-center gap-3">
+      <a href="/login.html" class="text-sm font-medium text-brand-600 hover:text-brand-500 transition-colors duration-200 cursor-pointer">登录</a>
+      <a href="/login.html?mode=register" class="btn-primary !py-2.5 !px-5 !text-sm no-underline">免费开始</a>
+    </div>
+  </nav>
+
+  <!-- 主内容区 -->
+  <main class="pt-28 pb-20 px-4 sm:px-6 lg:px-8 min-h-screen flex items-center justify-center">
+    <div class="w-full max-w-7xl mx-auto flex flex-col lg:flex-row items-center gap-8 lg:gap-16">
+
+      <!-- 左侧：品牌展示区 -->
+      <div class="flex-1 animate-slide-left hidden lg:block">
+        <div class="max-w-lg">
+
+          <!-- 新用户福利 (移到此处) -->
+          <div class="glass-card rounded-2xl p-5 flex items-center gap-4 mb-10" style="background: linear-gradient(135deg, rgba(99,102,241,0.08), rgba(196,181,253,0.08));">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-400 flex items-center justify-center flex-shrink-0 shadow-lg shadow-amber-400/20">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
+            </div>
+            <div class="flex-1">
+              <h3 class="font-display font-semibold text-brand-900 mb-1">新用户专享福利</h3>
+              <p class="text-sm text-brand-600/70">注册即送每日免费额度，完整体验所有 AI 创作功能</p>
+            </div>
+          </div>
+
+
+
+          <!-- 核心功能展示 -->
+          <div class="space-y-4 mb-10">
+
+            <!-- 功能 1 -->
+            <div class="glass-card rounded-2xl p-5 flex items-start gap-4 cursor-pointer hover:border-brand-400/30 transition-all duration-300 animate-fade-up">
+              <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-400 to-brand-500 flex items-center justify-center flex-shrink-0 shadow-lg shadow-brand-400/20">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4V2"/><path d="M15 16v-2"/><path d="M8 9h2"/><path d="M20 9h2"/><path d="M17.8 11.8 19 13"/><path d="M15 9h0"/><path d="M17.8 6.2 19 5"/><path d="m3 21 9-9"/><path d="M12.2 6.2 11 5"/><path d="m9.7 16.3 1.4-1.4"/><path d="m6.5 13.1 1.4-1.4"/><path d="m3.3 9.9 1.4-1.4"/></svg>
+              </div>
+              <div class="flex-1">
+                <h3 class="font-display font-semibold text-brand-900 mb-1">创意体</h3>
+                <p class="text-sm text-brand-600/70">智能对话验证想法，自动拆解任务并调度工具完成多模态原型</p>
+              </div>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A5B4FC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0 mt-2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </div>
+
+            <!-- 功能 2 -->
+            <div class="glass-card rounded-2xl p-5 flex items-start gap-4 cursor-pointer hover:border-brand-400/30 transition-all duration-300 animate-fade-up delay-100">
+              <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-400 to-pink-400 flex items-center justify-center flex-shrink-0 shadow-lg shadow-purple-400/20">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+              </div>
+              <div class="flex-1">
+                <h3 class="font-display font-semibold text-brand-900 mb-1">图像创作</h3>
+                <p class="text-sm text-brand-600/70">中文描述直接生成，Gemma 自动优化 prompt，支持多种风格</p>
+              </div>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A5B4FC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0 mt-2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </div>
+
+            <!-- 功能 3 -->
+            <div class="glass-card rounded-2xl p-5 flex items-start gap-4 cursor-pointer hover:border-brand-400/30 transition-all duration-300 animate-fade-up delay-200">
+              <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-400 to-cyan-400 flex items-center justify-center flex-shrink-0 shadow-lg shadow-blue-400/20">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+              </div>
+              <div class="flex-1">
+                <h3 class="font-display font-semibold text-brand-900 mb-1">音频工坊</h3>
+                <p class="text-sm text-brand-600/70">MeloTTS 文字转语音，Whisper 高精度转写，支持多语言</p>
+              </div>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A5B4FC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="flex-shrink-0 mt-2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </div>
+
+          </div>
+
+          <!-- 数据统计 -->
+          <div class="grid grid-cols-3 gap-4 mb-8">
+            <div class="glass-card rounded-2xl p-4 text-center">
+              <div class="font-display font-bold text-2xl text-brand-600">2K+</div>
+              <div class="text-xs text-brand-400 mt-1">每日图像生成</div>
+            </div>
+            <div class="glass-card rounded-2xl p-4 text-center">
+              <div class="font-display font-bold text-2xl text-brand-600">537</div>
+              <div class="text-xs text-brand-400 mt-1">每日音频分钟</div>
+            </div>
+            <div class="glass-card rounded-2xl p-4 text-center">
+              <div class="font-display font-bold text-2xl text-brand-600">0</div>
+              <div class="text-xs text-brand-400 mt-1">元起步</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- 右侧：登录/注册表单 -->
+      <div class="w-full max-w-md animate-fade-up delay-300">
+        <div class="glass-card rounded-3xl p-8 sm:p-10 shadow-xl">
+
+          <!-- 表单切换 Tab -->
+          <div class="flex gap-2 mb-8 inline-flex">
+            <button class="form-tab active" id="tab-login" onclick="switchForm('login')">登录</button>
+            <button class="form-tab" id="tab-register" onclick="switchForm('register')">注册</button>
+          </div>
+
+          <!-- 登录表单 -->
+          <form id="login-form" class="space-y-5">
+            <div>
+              <label class="text-xs font-semibold text-brand-600 mb-2 block">邮箱</label>
+              <input type="email" id="login-email" required
+                     class="input-field"
+                     placeholder="your@email.com">
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-brand-600 mb-2 block">密码</label>
+              <input type="password" id="login-password" required
+                     class="input-field"
+                     placeholder="输入密码">
+            </div>
+
+            <div id="login-error" class="text-red-500 text-sm hidden"></div>
+
+            <button type="submit" class="btn-primary w-full flex items-center justify-center gap-2">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></svg>
+              登录
+            </button>
+          </form>
+
+          <!-- 注册表单 -->
+          <form id="register-form" class="space-y-5 hidden">
+            <div>
+              <label class="text-xs font-semibold text-brand-600 mb-2 block">邮箱</label>
+              <input type="email" id="register-email" required
+                     class="input-field"
+                     placeholder="your@email.com">
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-brand-600 mb-2 block">昵称 <span class="text-brand-400 font-normal">（选填）</span></label>
+              <input type="text" id="register-nickname"
+                     class="input-field"
+                     placeholder="给自己取个名字">
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-brand-600 mb-2 block">密码</label>
+              <input type="password" id="register-password" required minlength="6"
+                     class="input-field"
+                     placeholder="至少 6 位">
+            </div>
+
+            <div id="register-error" class="text-red-500 text-sm hidden"></div>
+
+            <button type="submit" class="btn-primary w-full flex items-center justify-center gap-2">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+              注册
+            </button>
+          </form>
+
+          <!-- 移动端切换提示 -->
+          <div class="mt-6 text-center lg:hidden">
+            <p class="text-sm text-brand-400" id="switch-text">
+              还没有账号？
+              <button class="text-brand-500 hover:underline font-medium" onclick="switchForm('register')">立即注册</button>
+            </p>
+          </div>
+
+        </div>
+
+        <!-- 底部说明 -->
+        <p class="text-center text-xs text-brand-400/70 mt-6">
+          登录即表示你同意我们的
+          <a href="#" class="hover:text-brand-500 transition-colors">服务条款</a>
+          和
+          <a href="#" class="hover:text-brand-500 transition-colors">隐私政策</a>
+        </p>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="py-10 px-4 sm:px-6 lg:px-8 border-t border-brand-200/50">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <svg width="20" height="20" viewBox="0 0 28 28" fill="none">
+          <rect width="28" height="28" rx="8" fill="url(#logo-grad3)"/>
+          <path d="M8 14L12 10L16 14L20 10" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M8 18L12 14L16 18L20 14" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+          <defs><linearGradient id="logo-grad3" x1="0" y1="0" x2="28" y2="28"><stop stop-color="#6366F1"/><stop offset="1" stop-color="#818CF8"/></linearGradient></defs>
+        </svg>
+        <span class="font-display font-semibold text-brand-800 text-sm">Chovy 潮喂</span>
+      </div>
+      <p class="text-xs text-brand-600/50">Powered by Cloudflare CDN · Gemma4 · Flux · Whisper · MeloTTS</p>
+      <p class="text-xs text-brand-600/40">© 2025 plipala workspace</p>
+    </div>
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script>
+    // 表单切换
+    function switchForm(mode) {
+      const loginForm = document.getElementById('login-form');
+      const registerForm = document.getElementById('register-form');
+      const tabLogin = document.getElementById('tab-login');
+      const tabRegister = document.getElementById('tab-register');
+      const switchText = document.getElementById('switch-text');
+
+      if (mode === 'login') {
+        loginForm.classList.remove('hidden');
+        registerForm.classList.add('hidden');
+        tabLogin.classList.add('active');
+        tabRegister.classList.remove('active');
+        switchText.innerHTML = '还没有账号？<button class="text-brand-500 hover:underline font-medium" onclick="switchForm(\'register\')">立即注册</button>';
+        history.pushState(null, null, '/login.html');
+      } else {
+        loginForm.classList.add('hidden');
+        registerForm.classList.remove('hidden');
+        tabLogin.classList.remove('active');
+        tabRegister.classList.add('active');
+        switchText.innerHTML = '已有账号？<button class="text-brand-500 hover:underline font-medium" onclick="switchForm(\'login\')">立即登录</button>';
+        history.pushState(null, null, '/login.html?mode=register');
+      }
+    }
+
+    // 从 URL 参数读取 mode 并切换表单
+    const urlParams = new URLSearchParams(window.location.search);
+    const mode = urlParams.get('mode');
+    if (mode === 'register') {
+      switchForm('register');
+    }
+
+    // 登录表单提交
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      const errorEl = document.getElementById('login-error');
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+
+      errorEl.classList.add('hidden');
+      submitBtn.disabled = true;
+      submitBtn.textContent = '登录中...';
+
+      try {
+        const res = await api.post('/auth/login', { email, password });
+
+        if (res.success) {
+          api.setToken(res.data.token);
+          localStorage.setItem('chovy_user', JSON.stringify(res.data.user));
+          window.location.href = '/studio.html';
+        } else {
+          errorEl.textContent = res.error || '登录失败，请重试';
+          errorEl.classList.remove('hidden');
+        }
+      } catch (err) {
+        errorEl.textContent = err.message || '网络错误，请稍后重试';
+        errorEl.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" x2="3" y1="12" y2="12"/></svg>
+          登录`;
+      }
+    });
+
+    // 注册表单提交
+    document.getElementById('register-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('register-email').value.trim();
+      const nickname = document.getElementById('register-nickname').value.trim();
+      const password = document.getElementById('register-password').value;
+      const errorEl = document.getElementById('register-error');
+      const submitBtn = e.target.querySelector('button[type="submit"]');
+
+      errorEl.classList.add('hidden');
+      submitBtn.disabled = true;
+      submitBtn.textContent = '注册中...';
+
+      try {
+        const res = await api.post('/auth/register', { email, nickname, password });
+
+        if (res.success) {
+          api.setToken(res.data.token);
+          localStorage.setItem('chovy_user', JSON.stringify(res.data.user));
+          window.location.href = '/studio.html';
+        } else {
+          errorEl.textContent = res.error || '注册失败，请重试';
+          errorEl.classList.remove('hidden');
+        }
+      } catch (err) {
+        errorEl.textContent = err.message || '网络错误，请稍后重试';
+        errorEl.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+          注册`;
+      }
+    });
+  </script>
+</body>
+</html>
