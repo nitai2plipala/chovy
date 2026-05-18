@@ -31,6 +31,8 @@ imageRoutes.post('/generate', async (c) => {
       style = 'realistic',
       size = '1:1',
       model = 'flux1-schnell',
+      width,
+      height,
     } = body;
 
     // 参数验证
@@ -39,6 +41,10 @@ imageRoutes.post('/generate', async (c) => {
     }
     if (prompt.trim().length === 0) {
       return c.json({ success: false, error: 'prompt 不能为空' }, 400);
+    }
+    // 自定义宽高验证
+    if ((width !== undefined || height !== undefined) && (!Number.isFinite(width) || !Number.isFinite(height) || width! < 256 || height! < 256 || width! > 2048 || height! > 2048)) {
+      return c.json({ success: false, error: '自定义尺寸范围：256~2048 像素' }, 400);
     }
 
     // 构建优化后的 prompt（根据风格）
@@ -73,13 +79,16 @@ imageRoutes.post('/generate', async (c) => {
     // ---- 提示词英文翻译 + 优化（Gemma 4 26B） ----
     // 非英语提示词容易导致图像模型产生奇怪结果，统一转为英文
     let finalPrompt = optimizedPrompt;
-    try {
-      const textModel = getTextModel(DEFAULT_TEXT_MODEL);
-      const transResult = await callWorkersAIJSON(c.env, textModel, {
-        messages: [
-          {
-            role: 'system',
-            content: `You are a prompt translator and optimizer for AI image generation.
+    // 检测是否为纯英文（仅含 ASCII 可见字符及标点），是则跳过翻译
+    const isEnglish = /^[\x20-\x7E\s,.!?:;'"\-–—()\[\]{}]+$/.test(optimizedPrompt);
+    if (!isEnglish) {
+      try {
+        const textModel = getTextModel(DEFAULT_TEXT_MODEL);
+        const transResult = await callWorkersAIJSON(c.env, textModel, {
+          messages: [
+            {
+              role: 'system',
+              content: `You are a prompt translator and optimizer for AI image generation.
 
 Rules:
 1. Translate the prompt to English if it's not already in English.
@@ -87,33 +96,36 @@ Rules:
 3. Preserve the original intent, subject, action, and style exactly.
 4. Keep any style keywords (e.g. "anime style", "photorealistic", "oil painting style") as-is.
 5. Output ONLY the translated and optimized English prompt — no explanations, no quotes, no extra text.`,
-          },
-          { role: 'user', content: optimizedPrompt },
-        ],
-        max_tokens: 512,
-        temperature: 0.3,
-      });
-      const transData = (transResult as any).result;
-      const translated = (
-        transData?.response ||
-        transData?.choices?.[0]?.message?.content ||
-        ''
-      ).trim();
-      if (translated) {
-        finalPrompt = translated;
-        // console.log(`[Image Gen] translatedPrompt=${finalPrompt}`);
-      } else {
-        console.log('[Image Gen] translation returned empty, using original');
+            },
+            { role: 'user', content: optimizedPrompt },
+          ],
+          max_tokens: 512,
+          temperature: 0.3,
+        });
+        const transData = (transResult as any).result;
+        const translated = (
+          transData?.response ||
+          transData?.choices?.[0]?.message?.content ||
+          ''
+        ).trim();
+        if (translated) {
+          finalPrompt = translated;
+          // console.log(`[Image Gen] translatedPrompt=${finalPrompt}`);
+        } else {
+          console.log('[Image Gen] translation returned empty, using original');
+        }
+      } catch (e) {
+        // 翻译失败时回退到原始 prompt，不影响生图
+        console.warn('[Image Gen] prompt translation failed, using original:', e);
       }
-    } catch (e) {
-      // 翻译失败时回退到原始 prompt，不影响生图
-      console.warn('[Image Gen] prompt translation failed, using original:', e);
+    } else {
+      console.log('[Image Gen] prompt is already in English, skipping translation');
     }
 
     console.log(`[Image Gen] calling model=${modelName} alias=${model} finalPrompt=${finalPrompt}`);
 
     // 调用对应模型的 handler 生成图像
-    const result = await generateImage(c.env, model, modelName, finalPrompt, { size });
+    const result = await generateImage(c.env, model, modelName, finalPrompt, { size, width, height });
     const base64Image = result.base64;
 
     // 前端可直接用 data URL 显示，不保存到 R2

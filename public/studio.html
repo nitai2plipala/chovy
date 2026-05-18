@@ -548,12 +548,27 @@
 
                 <div>
                   <label class="text-xs font-medium text-brand-600 mb-2 block">尺寸</label>
-                  <div class="grid grid-cols-4 gap-2">
-                    <button class="tab-btn active !text-xs !px-2 !py-2" onclick="selectSize(this)">1:1</button>
-                    <button class="tab-btn !text-xs !px-2 !py-2" onclick="selectSize(this)">16:9</button>
-                    <button class="tab-btn !text-xs !px-2 !py-2" onclick="selectSize(this)">9:16</button>
-                    <button class="tab-btn !text-xs !px-2 !py-2" onclick="selectSize(this)">4:3</button>
+                  <div class="grid grid-cols-5 gap-2">
+                    <button class="tab-btn active !text-xs !px-2 !py-2" onclick="selectSize(this)" data-size="1:1">1:1</button>
+                    <button class="tab-btn !text-xs !px-2 !py-2" onclick="selectSize(this)" data-size="16:9">16:9</button>
+                    <button class="tab-btn !text-xs !px-2 !py-2" onclick="selectSize(this)" data-size="9:16">9:16</button>
+                    <button class="tab-btn !text-xs !px-2 !py-2" onclick="selectSize(this)" data-size="4:3">4:3</button>
+                    <button class="tab-btn !text-xs !px-2 !py-2" onclick="selectSize(this);toggleCustomSize(true)" data-size="custom">自定义</button>
                   </div>
+                  <div id="custom-size-inputs" class="hidden flex items-center gap-3 mt-3">
+                    <div class="flex-1">
+                      <label class="text-xs text-brand-500 mb-1 block">宽</label>
+                      <input type="number" id="custom-width" min="256" max="2048" step="64" value="1024"
+                             class="input-field !py-2 !text-sm text-center" placeholder="宽 (px)">
+                    </div>
+                    <span class="text-brand-300 mt-6">×</span>
+                    <div class="flex-1">
+                      <label class="text-xs text-brand-500 mb-1 block">高</label>
+                      <input type="number" id="custom-height" min="256" max="2048" step="64" value="1024"
+                             class="input-field !py-2 !text-sm text-center" placeholder="高 (px)">
+                    </div>
+                  </div>
+                  <p id="size-hint" class="text-xs text-amber-600/80 mt-2 hidden"></p>
                 </div>
 
                 <button class="btn-primary w-full flex items-center justify-center gap-2" id="btn-gen-image">

@@ -30,6 +30,19 @@ const SIZE_MAP: Record<string, { width: number; height: number }> = {
   '4:3':   { width: 1024, height: 768 },
 };
 
+/** 解析最终像素尺寸：优先使用自定义 width/height，其次查 SIZE_MAP，最后默认 1024×1024 */
+export function resolveDimensions(options?: { size?: string; width?: number; height?: number }): { width: number; height: number } {
+  if (options?.width && options?.height) {
+    const w = Math.round(options.width);
+    const h = Math.round(options.height);
+    return { width: w, height: h };
+  }
+  if (options?.size && SIZE_MAP[options.size]) {
+    return { ...SIZE_MAP[options.size] };
+  }
+  return { ...SIZE_MAP['1:1'] };
+}
+
 // ============================================
 // 各模型处理器
 // ============================================
@@ -63,14 +76,23 @@ async function callJSON(
 /**
  * Flux 1 Schnell
  *
+ * 注意：此模型仅支持 JSON 输入，不支持自定义 width/height。
+ * 传了 size 选项会被忽略，固定输出 1024×1024。
+ *
  * 输入参数（JSON）：
  *   prompt  string  必需  1~2048 字符  图像描述
  *   steps   integer 默认 4  最大 8      扩散步数
  */
 async function flux1Schnell(
-  env: Env, model: string, prompt: string
+  env: Env, model: string, prompt: string,
+  options?: { steps?: number; size?: string; width?: number; height?: number }
 ): Promise<ImageGenResult> {
-  return callJSON(env, model, { prompt, steps: 4 });
+  // Flux 1 Schnell 不支持自定义尺寸，记录警告
+  const hasCustomSize = (options?.size && options.size !== '1:1') || options?.width || options?.height;
+  if (hasCustomSize) {
+    console.warn(`[Image Gen] flux1-schnell 不支持自定义尺寸，将使用默认 1:1`);
+  }
+  return callJSON(env, model, { prompt, steps: options?.steps ?? 4 });
 }
 
 /**
@@ -88,13 +110,12 @@ async function flux1Schnell(
  */
 async function flux2Klein(
   env: Env, model: string, prompt: string,
-  options?: { size?: string }
+  options?: { steps?: number; size?: string; width?: number; height?: number }
 ): Promise<ImageGenResult> {
   const formData = new FormData();
   formData.append('prompt', prompt);
 
-  // width/height 默认 1024，支持通过 size 选项自定义
-  const dims = options?.size ? (SIZE_MAP[options.size] || SIZE_MAP['1:1']) : SIZE_MAP['1:1'];
+  const dims = resolveDimensions(options);
   formData.append('width', String(dims.width));
   formData.append('height', String(dims.height));
 
@@ -128,12 +149,12 @@ async function flux2Klein(
  */
 async function flux2Dev(
   env: Env, model: string, prompt: string,
-  options?: { size?: string }
+  options?: { steps?: number; size?: string; width?: number; height?: number }
 ): Promise<ImageGenResult> {
   const formData = new FormData();
   formData.append('prompt', prompt);
 
-  const dims = options?.size ? (SIZE_MAP[options.size] || SIZE_MAP['1:1']) : SIZE_MAP['1:1'];
+  const dims = resolveDimensions(options);
   formData.append('width', String(dims.width));
   formData.append('height', String(dims.height));
 
@@ -158,6 +179,8 @@ async function flux2Dev(
 /**
  * Phoenix 1.0 — Leonardo 高质量图像生成
  *
+ * 注意：此模型返回的是原始二进制图像（JFIF/JPEG），而非 JSON 格式的 base64。
+ *
  * 输入参数（JSON）：
  *   prompt          string   必需  最少 1 字符           图像描述
  *   guidance        number   默认 2  范围 2~10         prompt 对齐强度
@@ -169,7 +192,7 @@ async function flux2Dev(
  */
 async function phoenix(
   env: Env, model: string, prompt: string,
-  options?: { steps?: number; size?: string }
+  options?: { steps?: number; size?: string; width?: number; height?: number }
 ): Promise<ImageGenResult> {
   const body: Record<string, unknown> = {
     prompt,
@@ -177,17 +200,41 @@ async function phoenix(
     num_steps: options?.steps ?? 25,
   };
 
-  if (options?.size) {
-    const dims = SIZE_MAP[options.size] || SIZE_MAP['1:1'];
-    body.width = dims.width;
-    body.height = dims.height;
+  const dims = resolveDimensions(options);
+  body.width = dims.width;
+  body.height = dims.height;
+
+  const url = `https://api.cloudflare.com/client/v4/accounts/${env.ACCOUNT_ID}/ai/run/${model}`;
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${env.API_TOKEN}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(body),
+  });
+
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({ status: response.status }));
+    throw new Error(`Workers AI API error: ${JSON.stringify(err)}`);
   }
 
-  return callJSON(env, model, body);
+  // Phoenix 1.0 返回原始二进制图像，需要手动转 base64
+  const arrayBuffer = await response.arrayBuffer();
+  const bytes = new Uint8Array(arrayBuffer);
+  let binaryStr = '';
+  for (let i = 0; i < bytes.length; i++) {
+    binaryStr += String.fromCharCode(bytes[i]);
+  }
+  const base64 = btoa(binaryStr);
+
+  return { base64, modelName: model };
 }
 
 /**
  * Lucid Origin — Leonardo 艺术风格图像生成
+ *
+ * 注意：此模型返回的是原始二进制图像，而非 JSON 格式的 base64。
  *
  * 输入参数（JSON）：
  *   prompt    string   必需  最少 1 字符           图像描述
@@ -200,7 +247,7 @@ async function phoenix(
  */
 async function lucidOrigin(
   env: Env, model: string, prompt: string,
-  options?: { steps?: number; size?: string }
+  options?: { steps?: number; size?: string; width?: number; height?: number }
 ): Promise<ImageGenResult> {
   const body: Record<string, unknown> = {
     prompt,
@@ -208,14 +255,36 @@ async function lucidOrigin(
     num_steps: options?.steps ?? 20,
   };
 
-  // size 传了才自定义宽高，不传则用模型默认值 1120×1120
-  if (options?.size) {
-    const dims = SIZE_MAP[options.size] || SIZE_MAP['1:1'];
-    body.width = dims.width;
-    body.height = dims.height;
+  // 自定义宽高或预设尺寸
+  const dims = resolveDimensions(options);
+  body.width = dims.width;
+  body.height = dims.height;
+
+  const url = `https://api.cloudflare.com/client/v4/accounts/${env.ACCOUNT_ID}/ai/run/${model}`;
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${env.API_TOKEN}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(body),
+  });
+
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({ status: response.status }));
+    throw new Error(`Workers AI API error: ${JSON.stringify(err)}`);
   }
 
-  return callJSON(env, model, body);
+  // Lucid Origin 返回原始二进制图像，手动转 base64
+  const arrayBuffer = await response.arrayBuffer();
+  const bytes = new Uint8Array(arrayBuffer);
+  let binaryStr = '';
+  for (let i = 0; i < bytes.length; i++) {
+    binaryStr += String.fromCharCode(bytes[i]);
+  }
+  const base64 = btoa(binaryStr);
+
+  return { base64, modelName: model };
 }
 
 // ============================================
@@ -225,7 +294,7 @@ type ImageHandler = (
   env: Env,
   modelFullName: string,
   prompt: string,
-  options?: { steps?: number; size?: string }
+  options?: { steps?: number; size?: string; width?: number; height?: number }
 ) => Promise<ImageGenResult>;
 
 const HANDLERS: Record<string, ImageHandler> = {
@@ -255,7 +324,7 @@ export async function generateImage(
   alias: string,
   modelFullName: string,
   prompt: string,
-  options?: { steps?: number; size?: string }
+  options?: { steps?: number; size?: string; width?: number; height?: number }
 ): Promise<ImageGenResult> {
   const handler = getImageHandler(alias);
   if (!handler) {

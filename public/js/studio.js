@@ -146,6 +146,84 @@ window.sendAgentMessage = async function() {
 };
 
 // ============================================
+// 模型兼容性定义
+// ============================================
+const IMAGE_MODEL_CAPS = {
+  'flux1-schnell': { sizes: ['1:1'],          hint: 'FLUX1 Schnell 仅支持 1:1 尺寸，已自动切换', custom: false },
+  'flux2-klein':   { sizes: ['1:1','16:9','9:16','4:3','custom'], hint: '', custom: true },
+  'flux2-dev':     { sizes: ['1:1','16:9','9:16','4:3','custom'], hint: '', custom: true },
+  'phoenix-1.0':   { sizes: ['1:1','16:9','9:16','4:3','custom'], hint: '', custom: true },
+  'lucid-origin':  { sizes: ['1:1','16:9','9:16','4:3','custom'], hint: '', custom: true },
+};
+
+/** 根据当前选中的模型，更新尺寸按钮的可用状态 */
+function syncSizeButtons() {
+  const model = document.getElementById('image-model')?.value || 'flux1-schnell';
+  const caps = IMAGE_MODEL_CAPS[model];
+  const hint = document.getElementById('size-hint');
+  if (!caps) return;
+
+  const activeBtn = document.querySelector('#panel-image .grid-cols-5 .tab-btn.active');
+
+  // 遍历所有尺寸按钮，检查兼容性
+  document.querySelectorAll('#panel-image .grid-cols-5 .tab-btn').forEach(btn => {
+    const size = btn.getAttribute('data-size');
+    const supported = caps.sizes.includes(size);
+
+    if (supported) {
+      btn.disabled = false;
+      btn.classList.remove('opacity-40', 'cursor-not-allowed', 'line-through');
+    } else {
+      btn.disabled = true;
+      btn.classList.add('opacity-40', 'cursor-not-allowed', 'line-through');
+    }
+  });
+
+  // 如果当前选中的尺寸不兼容，自动切回 1:1
+  if (activeBtn && activeBtn.disabled) {
+    toggleCustomSize(false);
+    const defaultBtn = document.querySelector('#panel-image .grid-cols-5 .tab-btn[data-size="1:1"]');
+    if (defaultBtn) {
+      selectSize(defaultBtn);
+      if (hint) {
+        hint.textContent = caps.hint;
+        hint.classList.remove('hidden');
+        setTimeout(() => { hint.classList.add('hidden'); }, 3000);
+      }
+    }
+  } else {
+    if (hint) hint.classList.add('hidden');
+    // 如果选中的是 custom，显示输入框
+    if (activeBtn?.getAttribute('data-size') === 'custom') {
+      toggleCustomSize(true);
+    } else {
+      toggleCustomSize(false);
+    }
+  }
+}
+
+/** 切换自定义尺寸输入框的显示/隐藏 */
+function toggleCustomSize(show) {
+  const container = document.getElementById('custom-size-inputs');
+  if (!container) return;
+  container.classList.toggle('hidden', !show);
+}
+
+/** 获取当前选中的尺寸（含自定义模式） */
+function getCurrentSize() {
+  const activeBtn = document.querySelector('#panel-image .grid-cols-5 .tab-btn.active');
+  if (!activeBtn) return '1:1';
+
+  const size = activeBtn.getAttribute('data-size');
+  if (size === 'custom') {
+    const w = parseInt(document.getElementById('custom-width')?.value) || 1024;
+    const h = parseInt(document.getElementById('custom-height')?.value) || 1024;
+    return { mode: 'custom', width: Math.max(256, Math.min(2048, w)), height: Math.max(256, Math.min(2048, h)) };
+  }
+  return { mode: 'preset', size };
+}
+
+// ============================================
 // 当前生成的临时图像数据（用于保存到素材库）
 // ============================================
 let currentImageData = null;
@@ -154,6 +232,13 @@ let currentImageData = null;
 // 图像生成（支持模型切换）
 // ============================================
 document.addEventListener('DOMContentLoaded', () => {
+  // 模型切换时同步尺寸
+  const imageModel = document.getElementById('image-model');
+  if (imageModel) {
+    imageModel.addEventListener('change', syncSizeButtons);
+    // 页面初始化时执行一次
+    syncSizeButtons();
+  }
   const btnGenImage = document.getElementById('btn-gen-image');
   if (btnGenImage) {
     btnGenImage.addEventListener('click', async () => {
@@ -165,7 +250,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const model = document.getElementById('image-model')?.value || 'flux1-schnell';
       const style = document.querySelector('#panel-image .grid-cols-3 .tab-btn.active')?.textContent || '写实';
-      const size = document.querySelector('#panel-image .grid-cols-4 .tab-btn.active')?.textContent || '1:1';
+      const sizeInfo = getCurrentSize();
+      const body = {
+        prompt,
+        model,
+        style: mapStyleToEnglish(style),
+      };
+      if (sizeInfo.mode === 'custom') {
+        body.width = sizeInfo.width;
+        body.height = sizeInfo.height;
+      } else {
+        body.size = sizeInfo.size;
+      }
 
       btnGenImage.disabled = true;
       btnGenImage.innerHTML = '<span class="animate-pulse">生成中...</span>';
@@ -174,12 +270,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const response = await authFetch('/api/image/generate', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            prompt,
-            model,
-            style: mapStyleToEnglish(style),
-            size,
-          }),
+          body: JSON.stringify(body),
         });
 
         const result = await response.json();
@@ -202,7 +293,7 @@ document.addEventListener('DOMContentLoaded', () => {
             prompt,
             optimized: result.data.optimized,
             style: result.data.style,
-            size,
+            size: sizeInfo.mode === 'custom' ? `${sizeInfo.width}x${sizeInfo.height}` : (body.size || '1:1'),
           };
         } else {
           alert('生成失败：' + result.error);
