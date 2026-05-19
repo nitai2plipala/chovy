@@ -154,6 +154,7 @@ const IMAGE_MODEL_CAPS = {
   'flux2-dev':     { sizes: ['1:1','16:9','9:16','4:3','custom'], hint: '', custom: true },
   'phoenix-1.0':   { sizes: ['1:1','16:9','9:16','4:3','custom'], hint: '', custom: true },
   'lucid-origin':  { sizes: ['1:1','16:9','9:16','4:3','custom'], hint: '', custom: true },
+  'sdxl-lightning': { sizes: ['1:1','16:9','9:16','4:3','custom'], hint: '', custom: true },
 };
 
 /** 根据当前选中的模型，更新尺寸按钮的可用状态 */

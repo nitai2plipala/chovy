@@ -146,9 +146,31 @@ Rules:
 
   } catch (error) {
     console.error('Image generation error:', error);
+
+    const message = error instanceof Error ? error.message : '';
+
+    // 额度不足
+    if (message.includes('Neurons') || message.includes('10000') || message.includes('upgrade')) {
+      return c.json({
+        success: false,
+        error: '今日免费额度已用完，请明天再试或升级 Workers Paid 计划',
+        code: 'QUOTA_EXCEEDED',
+      }, 429);
+    }
+
+    // 参数错误
+    if (message.includes('AiError')) {
+      return c.json({
+        success: false,
+        error: '图像生成服务暂时不可用，请稍后重试',
+        code: 'AI_SERVICE_ERROR',
+      }, 502);
+    }
+
     return c.json({
       success: false,
-      error: error instanceof Error ? error.message : '图像生成失败',
+      error: '图像生成失败，请稍后重试',
+      code: 'UNKNOWN',
     }, 500);
   }
 });

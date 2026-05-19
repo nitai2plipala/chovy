@@ -28,6 +28,7 @@ export const IMAGE_MODELS = {
   'flux2-dev': '@cf/black-forest-labs/flux-2-dev',
   'phoenix-1.0': '@cf/leonardo/phoenix-1.0',
   'lucid-origin': '@cf/leonardo/lucid-origin',
+  'sdxl-lightning': '@cf/bytedance/stable-diffusion-xl-lightning',
 } as const;
 
 export const DEFAULT_IMAGE_MODEL = 'flux1-schnell';
@@ -98,6 +99,12 @@ export const MODEL_INFO = {
     description: 'Leonardo 艺术风格图像生成',
     neuronsPerImage: 30.0,
     maxImagesPerDay: 333,
+  },
+  'sdxl-lightning': {
+    name: 'SDXL Lightning',
+    description: 'ByteDance 快速图像生成',
+    neuronsPerImage: 6.0,
+    maxImagesPerDay: 1666,
   },
 
   // STT 模型

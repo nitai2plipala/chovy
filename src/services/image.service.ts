@@ -287,6 +287,36 @@ async function lucidOrigin(
   return { base64, modelName: model };
 }
 
+/**
+ * SDXL Lightning — ByteDance 快速图像生成
+ *
+ * 输入参数（JSON）：
+ *   prompt          string   必需  最少 1 字符      图像描述
+ *   negative_prompt string   可选                   排除内容描述
+ *   width           integer  可选  范围 256~2048    图像宽度（像素）
+ *   height          integer  可选  范围 256~2048    图像高度（像素）
+ *   num_steps       integer  默认 20  最大 20       扩散步数
+ *   guidance        number   默认 7.5                prompt 对齐强度
+ *   seed            integer  可选                   随机种子，用于复现
+ *   strength        number   默认 1   范围 0~1      img2img 变换强度
+ */
+async function sdxlLightning(
+  env: Env, model: string, prompt: string,
+  options?: { steps?: number; size?: string; width?: number; height?: number }
+): Promise<ImageGenResult> {
+  const body: Record<string, unknown> = {
+    prompt,
+    num_steps: Math.min(options?.steps ?? 20, 20),
+    guidance: 7.5,
+  };
+
+  const dims = resolveDimensions(options);
+  body.width = dims.width;
+  body.height = dims.height;
+
+  return callJSON(env, model, body);
+}
+
 // ============================================
 // 处理器注册表
 // ============================================
@@ -303,6 +333,7 @@ const HANDLERS: Record<string, ImageHandler> = {
   'flux2-dev':     flux2Dev,
   'phoenix-1.0':   phoenix,
   'lucid-origin':  lucidOrigin,
+  'sdxl-lightning': sdxlLightning,
 };
 
 // ============================================
